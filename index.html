@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dami Chess Ultra</title>
+
+<style>
+body { margin:0; font-family:Arial; background:#0f172a; color:white; }
+nav { display:flex; justify-content:space-between; padding:15px 30px; background:#020617; }
+nav h2 { color:#22c55e; }
+button { background:#22c55e; border:none; padding:10px 15px; border-radius:5px; cursor:pointer; }
+.container { max-width:1000px; margin:auto; padding:20px; }
+.card { background:#020617; padding:20px; margin-top:20px; border-radius:10px; }
+.hidden { display:none; }
+input { padding:10px; margin:5px 0; width:80%; border-radius:5px; border:none; }
+
+.board { display:grid; grid-template-columns:repeat(8,1fr); width:320px; margin:auto; }
+.square { width:100%; padding-top:100%; position:relative; }
+.light { background:#f0d9b5; }
+.dark { background:#b58863; }
+.square span { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:20px; cursor:pointer; }
+
+</style>
+</head>
+
+<body>
+
+<nav>
+<h2>DamiChess Ultra</h2>
+<button onclick="logout()">Logout</button>
+</nav>
+
+<div class="container">
+
+<div id="login" class="card">
+<h2>Create / Login Account</h2>
+<input id="user" placeholder="Username"><br>
+<input id="pass" type="password" placeholder="Password"><br>
+<button onclick="saveUser()">Enter</button>
+</div>
+
+<div id="app" class="hidden">
+
+<div class="card">
+<h1 id="welcome"></h1>
+</div>
+
+<div class="card">
+<h2>Chess Board (Clickable)</h2>
+<button onclick="loadBoard()">Start Game</button>
+<div id="board" class="board"></div>
+</div>
+
+<div class="card">
+<h2>Smart AI Chat</h2>
+<input id="chatInput" placeholder="Ask me...">
+<button onclick="chat()">Send</button>
+<p id="chatOut"></p>
+</div>
+
+<div class="card">
+<h2>Save Progress</h2>
+<button onclick="saveProgress()">Save</button>
+<button onclick="loadProgress()">Load</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+let selected = null;
+
+function saveUser(){
+ let u = user.value;
+ let p = pass.value;
+ if(u && p){
+  localStorage.setItem('user', u);
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  welcome.innerText = "Welcome " + u;
+ }
+}
+
+function logout(){
+ location.reload();
+}
+
+function loadBoard(){
+ let b = document.getElementById('board');
+ b.innerHTML='';
+ let pieces = ['♜','♞','♝','♛','♚','♝','♞','♜'];
+
+ for(let i=0;i<64;i++){
+  let sq=document.createElement('div');
+  sq.className='square ' + ((Math.floor(i/8)+i)%2==0?'light':'dark');
+
+  let piece='';
+  if(i<8) piece=pieces[i];
+  if(i>=56) piece=pieces[i-56];
+
+  sq.innerHTML="<span>"+piece+"</span>";
+
+  sq.onclick=function(){
+    if(selected){
+      this.innerHTML=selected.innerHTML;
+      selected.innerHTML="<span></span>";
+      selected=null;
+    } else {
+      selected=this;
+    }
+  }
+
+  b.appendChild(sq);
+ }
+}
+
+function chat(){
+ let text = chatInput.value.toLowerCase();
+ if(text.includes('win')) chatOut.innerText='Control center + attack king';
+ else if(text.includes('hello')) chatOut.innerText='Hey Dami 👋';
+ else chatOut.innerText='Learning... try asking about chess';
+}
+
+function saveProgress(){
+ localStorage.setItem('board', board.innerHTML);
+ alert('Saved!');
+}
+
+function loadProgress(){
+ let data = localStorage.getItem('board');
+ if(data) board.innerHTML=data;
+}
+
+window.onload = ()=>{
+ let u = localStorage.getItem('user');
+ if(u){
+  login.style.display='none';
+  app.classList.remove('hidden');
+  welcome.innerText='Welcome back '+u;
+ }
+}
+</script>
+
+</body>
+</html>
+
